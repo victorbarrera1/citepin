@@ -2,7 +2,7 @@
 
 `lease.pdf` is a made-up three-page lease (`make_pdf.py` builds it with reportlab).
 `answer.md` is the kind of summary a chatbot gives when you paste the lease in: it looks right,
-cites pages, and two of its seven claims are wrong.
+cites pages, and four of its seven claims have a problem.
 
 ```bash
 ./demo.sh          # or: citepin check lease.pdf answer.md --highlight
