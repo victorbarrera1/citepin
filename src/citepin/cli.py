@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
 
 from . import __version__, pdftext, report
 from .annotate import annotate, default_target
+from .ask import ask
+from .llm import LLMError, client
 from .verify import VERDICTS, Report, check
 
 EXIT_OK, EXIT_FAILED, EXIT_ERROR = 0, 1, 2
@@ -106,7 +109,9 @@ def add_check_options(parser: argparse.ArgumentParser) -> None:
 
 
 def emit(result: Report, args: argparse.Namespace, pdf_path: str) -> int:
-    if args.format == "json":
+    if args.format == "none":
+        pass
+    elif args.format == "json":
         print(report.as_json(result))
     elif args.format == "markdown":
         print(report.markdown(result), end="")
@@ -133,6 +138,33 @@ def run_check(args: argparse.Namespace) -> int:
     return emit(result, args, args.pdf)
 
 
+def run_ask(args: argparse.Namespace) -> int:
+    doc = load_pdf(args.pdf)
+    complete = client(args.model, args.base_url, timeout=args.timeout)
+    try:
+        answer = ask(
+            doc,
+            args.question,
+            complete,
+            k=args.k,
+            repairs=args.repairs,
+            min_score=args.min_score,
+            numbers=not args.no_numbers,
+        )
+    except LLMError as exc:
+        raise CliError(str(exc)) from exc
+    if args.format == "json":
+        print(json.dumps(answer.to_dict(), ensure_ascii=False, indent=2))
+        args.format = "none"
+    else:
+        print(answer.text.strip())
+        print()
+        if answer.rounds > 1:
+            print(f"(answer rewritten {answer.rounds - 1} time(s) because a quote was not in the PDF)")
+            print()
+    return emit(answer.report, args, args.pdf)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="citepin",
@@ -151,6 +183,28 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument("answer", nargs="?", help="file with the answer (default: stdin)")
     add_check_options(check_parser)
     check_parser.set_defaults(func=run_check)
+
+    ask_parser = commands.add_parser(
+        "ask",
+        help="ask a local or hosted model about a PDF; every quote is checked before you see it",
+        description="Answer a question about a PDF with a model that must quote the PDF. "
+        "Quotes that are not in the PDF are sent back for one rewrite, then checked again. "
+        "Uses Ollama on localhost by default (no API key); any OpenAI-compatible endpoint works.",
+    )
+    ask_parser.add_argument("pdf")
+    ask_parser.add_argument("question")
+    ask_parser.add_argument("--model", help="model name (env CITEPIN_MODEL, default llama3.1:8b)")
+    ask_parser.add_argument(
+        "--base-url",
+        help="OpenAI-compatible base URL (env CITEPIN_BASE_URL, default http://localhost:11434/v1). "
+        "The key, if any, comes from CITEPIN_API_KEY or OPENAI_API_KEY.",
+    )
+    ask_parser.add_argument("--k", type=int, default=5, help="passages to give the model")
+    ask_parser.add_argument("--repairs", type=int, default=1, help="rewrites allowed when a quote fails")
+    ask_parser.add_argument("--timeout", type=float, default=300)
+    add_check_options(ask_parser)
+    # the model was told to quote word for word, so a "close" quote is a failure too
+    ask_parser.set_defaults(func=run_ask, page_offset=0, min_words=3, fail_on=("not_found", "close"))
     return parser
 
 
