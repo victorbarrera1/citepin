@@ -107,7 +107,7 @@ def find_quote(args: dict) -> tuple[str, dict]:
     if hit is None or hit.score < 0.5:
         return "Not found in the PDF.", {"found": False}
     pages = doc.pages_of(hit.start, hit.end)
-    wording = doc.spaced(hit.start, hit.end)
+    wording = doc.printed(hit.start, hit.end)
     data = {"found": True, "exact": hit.exact, "score": hit.score, "pages": pages, "pdf_text": wording}
     kind = "Exact match" if hit.exact else f"Approximate match ({round(hit.score * 100)}%)"
     return f'{kind} on p. {", ".join(map(str, pages))}: "{wording}"', data

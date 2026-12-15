@@ -73,7 +73,7 @@ def test_a_bad_quote_is_sent_back_with_the_real_text(lease_pdf):
     assert answer.history == [BAD, GOOD]
     repair = calls[1][-1]["content"]
     assert '"ninety days of written notice to the other party" is not word for word' in repair
-    assert 'Closest text in the PDF (p. 2): "60 days of written notice to the other party"' in repair
+    assert 'Closest text in the PDF (p. 2): "(60) days of written notice to the other party."' in repair
 
 
 def test_repairs_stop_at_the_limit(lease_pdf):

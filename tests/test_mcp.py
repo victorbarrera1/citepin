@@ -53,7 +53,7 @@ def test_find_quote_exact_and_approximate(lease_pdf):
     )
     data = near["result"]["structuredContent"]
     assert data["exact"] is False
-    assert data["pdf_text"] == "60 days of written notice to the other party"
+    assert data["pdf_text"] == "(60) days of written notice to the other party."
     missing = call("find_quote", pdf_path=str(lease_pdf), text="zebra quantum xylophone")["result"]
     assert missing["structuredContent"] == {"found": False}
 
@@ -115,4 +115,4 @@ def test_citepin_mcp_command_over_stdio(lease_pdf):
     )
     answers = [json.loads(line) for line in result.stdout.decode("utf-8").splitlines()]
     assert [a["id"] for a in answers] == [1, 2]
-    assert answers[1]["result"]["structuredContent"]["pdf_text"] == "Información en español"
+    assert answers[1]["result"]["structuredContent"]["pdf_text"] == "Información en español:"
