@@ -165,6 +165,17 @@ def run_ask(args: argparse.Namespace) -> int:
     return emit(answer.report, args, args.pdf)
 
 
+def run_mcp(args: argparse.Namespace) -> int:
+    from .mcp import serve
+
+    try:
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except (AttributeError, ValueError):
+        pass
+    serve()
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="citepin",
@@ -205,6 +216,13 @@ def build_parser() -> argparse.ArgumentParser:
     add_check_options(ask_parser)
     # the model was told to quote word for word, so a "close" quote is a failure too
     ask_parser.set_defaults(func=run_ask, page_offset=0, min_words=3, fail_on=("not_found", "close"))
+
+    mcp_parser = commands.add_parser(
+        "mcp",
+        help="run an MCP server (stdio) so agents can check their own quotes",
+        description="Serve the tools search_pdf, find_quote and check_answer over MCP (stdio).",
+    )
+    mcp_parser.set_defaults(func=run_mcp)
     return parser
 
 
