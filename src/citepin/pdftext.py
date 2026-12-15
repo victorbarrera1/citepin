@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -67,6 +68,20 @@ class Document:
     def shown(self, start: int, end: int) -> str:
         """The PDF's own letters for compact characters ``start:end``, with case and accents."""
         return self.display[start:end] if self.display else self.compact[start:end]
+
+    def spaced(self, start: int, end: int) -> str:
+        """The PDF's words that overlap compact characters ``start:end``, separated by spaces."""
+        ends = getattr(self, "_token_ends", None)
+        if ends is None:
+            ends = [e for _, e in self.tokens]
+            self._token_ends = ends
+        first = bisect_right(ends, start)
+        words: list[str] = []
+        for token_start, token_end in self.tokens[first:]:
+            if token_start >= end:
+                break
+            words.append(self.shown(token_start, token_end))
+        return " ".join(words)
 
     def pages_of(self, start: int, end: int) -> list[int]:
         """Pages covered by compact characters ``start:end``, in order."""
