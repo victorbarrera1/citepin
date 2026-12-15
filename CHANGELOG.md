@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - `citepin check`: checks every quote (double quotes, guillemets, Markdown blockquotes) and number of an AI answer against a PDF, with the cited pages (`p. 3`, `pp. 4-5`, `page 12`, `pág. 7`, `[p3]`).
@@ -18,3 +20,6 @@ All notable changes to this project are documented here. The format is based on
 - `citepin ask`: answers with a local Ollama model or any OpenAI-compatible endpoint, checks every quote and sends failed ones back once with the closest real text.
 - `citepin mcp`: MCP server over stdio with `search_pdf`, `find_quote` and `check_answer`.
 - Example in `examples/lease` and CI on Linux, macOS and Windows with Python 3.10 to 3.14.
+
+[Unreleased]: https://github.com/victorbarrera1/citepin/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/victorbarrera1/citepin/releases/tag/v0.1.0

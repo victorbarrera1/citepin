@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "citepin"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Check that every quote and number in an AI answer is really in the PDF. Offline, deterministic, with highlights."
 readme = "README.md"
 requires-python = ">=3.10"
