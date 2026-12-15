@@ -83,7 +83,7 @@ def check_quote(doc: Document, claim: Claim, min_score: float = 0.8, page_offset
             if page not in pages:
                 pages.append(page)
         rects.extend(doc.rects(hit.start, hit.end))
-    found = " … ".join(" ".join(doc.shown(*doc.tokens[i]) for i in _tokens_in(doc, h)) for h in hits)
+    found = " … ".join(doc.spaced(h.start, h.end) for h in hits)
     diff = [d for h in hits for d in h.diff]
     shown_pages = [p + page_offset for p in pages]
 
@@ -95,14 +95,6 @@ def check_quote(doc: Document, claim: Claim, min_score: float = 0.8, page_offset
     if cited and not set(pages) & set(cited):
         return Result(claim, WRONG_PAGE, score, shown_pages, rects, [], found)
     return Result(claim, VERIFIED, score, shown_pages, rects, [], found)
-
-
-def _tokens_in(doc: Document, hit: Located) -> range:
-    first = next((i for i, (s, e) in enumerate(doc.tokens) if e > hit.start), 0)
-    last = first
-    while last < len(doc.tokens) and doc.tokens[last][0] < hit.end:
-        last += 1
-    return range(first, last)
 
 
 PERCENT_WORDS = ("percent", "per cent", "por ciento", "porciento", "prozent", "pour cent")

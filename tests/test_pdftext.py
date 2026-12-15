@@ -54,3 +54,10 @@ def test_shown_keeps_case_and_accents(lease_pdf):
     start = doc.compact.index("informacion")
     assert doc.shown(start, start + len("informacion")) == "Información"
     assert len(doc.display) == len(doc.compact)
+
+
+def test_spaced_returns_whole_words_with_spaces(lease_pdf):
+    doc = pdftext.load(lease_pdf)
+    start = doc.compact.index("writtencon")
+    assert doc.spaced(start, start + len("writtenconsent")) == "written consent"
+    assert doc.spaced(start + 2, start + 9) == "written consent"
