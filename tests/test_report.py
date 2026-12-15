@@ -57,3 +57,9 @@ def test_json_round_trips(lease_pdf):
     data = json.loads(report.as_json(make(lease_pdf)))
     assert data["summary"] == {"verified": 2, "close": 1, "wrong_page": 1, "not_found": 1}
     assert data["claims"][2]["differences"] == [{"answer": "90", "pdf": "60"}]
+
+
+def test_header_uses_singular_for_one(pdf_factory):
+    doc = pdftext.load(pdf_factory([["only one page with one quote in it"]]))
+    out = report.text(check(doc, '"one page with one quote"'))
+    assert out.splitlines()[0] == "citepin  doc.pdf · 1 page · 1 claim"

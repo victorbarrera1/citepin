@@ -40,7 +40,9 @@ def text(report: Report, color: bool = False) -> str:
 
     name = Path(report.pdf).name
     count = len(report.results)
-    lines = [paint("1", "citepin") + f"  {name} · {report.page_count} pages · {count} claims", ""]
+    pages = f"{report.page_count} page" + ("" if report.page_count == 1 else "s")
+    claims = f"{count} claim" + ("" if count == 1 else "s")
+    lines = [paint("1", "citepin") + f"  {name} · {pages} · {claims}", ""]
     if not report.results:
         lines.append("  No quotes or numbers to check in this answer.")
     for result in report.results:
