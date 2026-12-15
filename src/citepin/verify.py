@@ -87,9 +87,11 @@ def check_quote(doc: Document, claim: Claim, min_score: float = 0.8, page_offset
     diff = [d for h in hits for d in h.diff]
     shown_pages = [p + page_offset for p in pages]
 
+    if score < min_score:
+        # keep the closest passage and its score for the JSON report, but point nowhere
+        return Result(claim, NOT_FOUND, score, found=found)
     if score < 1.0:
-        verdict = CLOSE if score >= min_score else NOT_FOUND
-        return Result(claim, verdict, score, shown_pages, rects if verdict == CLOSE else [], diff, found)
+        return Result(claim, CLOSE, score, shown_pages, rects, diff, found)
     if cited and not set(pages) & set(cited):
         return Result(claim, WRONG_PAGE, score, shown_pages, rects, [], found)
     return Result(claim, VERIFIED, score, shown_pages, rects, [], found)
