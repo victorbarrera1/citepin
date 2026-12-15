@@ -61,3 +61,11 @@ def test_spaced_returns_whole_words_with_spaces(lease_pdf):
     start = doc.compact.index("writtencon")
     assert doc.spaced(start, start + len("writtenconsent")) == "written consent"
     assert doc.spaced(start + 2, start + 9) == "written consent"
+
+
+def test_printed_keeps_punctuation_and_joins_hyphenated_words(lease_pdf):
+    doc = pdftext.load(lease_pdf)
+    start = doc.compact.index("writtenconsent")
+    assert doc.printed(start, start + len("writtenconsent")) == "written consent"
+    rent = doc.compact.index("rentof150000")
+    assert doc.printed(rent, rent + len("rentof150000")) == "rent of $1,500.00"
