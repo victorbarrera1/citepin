@@ -83,6 +83,9 @@ def find_fuzzy(doc: Document, text: str) -> Located | None:
         if not blocks:
             continue
         first, last = blocks[0].b, blocks[-1].b + blocks[-1].size
+        # words of the quote missing at either end still stand for words in the PDF
+        first = max(0, first - blocks[0].a)
+        last = min(len(window), last + len(wanted) - (blocks[-1].a + blocks[-1].size))
         matched = sum(b.size for b in blocks)
         score = 2 * matched / (len(wanted) + (last - first))
         if best is None or score > best[0]:

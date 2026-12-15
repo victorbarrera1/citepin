@@ -55,3 +55,10 @@ def test_locate_prefers_the_cited_page(pdf_factory):
 
 def test_text_words_keeps_original_spelling():
     assert text_words("“Información”, $1,500!") == ["Información", "1", "500"]
+
+
+def test_fuzzy_counts_a_changed_first_word(lease_pdf):
+    doc = pdftext.load(lease_pdf)
+    hit = find_fuzzy(doc, "ninety days of written notice to the other party")
+    assert hit.diff == [("ninety", "60")]
+    assert doc.spaced(hit.start, hit.end) == "60 days of written notice to the other party"
