@@ -83,7 +83,7 @@ def check_quote(doc: Document, claim: Claim, min_score: float = 0.8, page_offset
             if page not in pages:
                 pages.append(page)
         rects.extend(doc.rects(hit.start, hit.end))
-    found = " … ".join(doc.spaced(h.start, h.end) for h in hits)
+    found = " … ".join(doc.printed(h.start, h.end) for h in hits)
     diff = [d for h in hits for d in h.diff]
     shown_pages = [p + page_offset for p in pages]
 

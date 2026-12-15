@@ -68,7 +68,7 @@ def repair_request(doc: Document, report: Report) -> str | None:
         nearest = find_fuzzy(doc, result.claim.text)
         if nearest is not None and nearest.score >= 0.5:
             pages = doc.pages_of(nearest.start, nearest.end)
-            real = doc.spaced(nearest.start, nearest.end)
+            real = doc.printed(nearest.start, nearest.end)
             line += f' Closest text in the PDF (p. {pages[0]}): "{real}".'
         problems.append(line)
     if not problems:
