@@ -47,3 +47,10 @@ def test_load_is_cached_until_the_file_changes(pdf_factory):
     assert pdftext.load(path) is first
     pdf_factory([["second version of the file"]])
     assert "secondversion" in pdftext.load(path).compact
+
+
+def test_shown_keeps_case_and_accents(lease_pdf):
+    doc = pdftext.load(lease_pdf)
+    start = doc.compact.index("informacion")
+    assert doc.shown(start, start + len("informacion")) == "Información"
+    assert len(doc.display) == len(doc.compact)

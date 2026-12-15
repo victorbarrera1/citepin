@@ -54,6 +54,7 @@ class Document:
     tokens: list[tuple[int, int]]
     words: list[Word] = field(default_factory=list)
     page_texts: list[str] = field(default_factory=list)
+    display: str = ""
 
     @property
     def page_count(self) -> int:
@@ -62,6 +63,10 @@ class Document:
     def token_text(self, index: int) -> str:
         start, end = self.tokens[index]
         return self.compact[start:end]
+
+    def shown(self, start: int, end: int) -> str:
+        """The PDF's own letters for compact characters ``start:end``, with case and accents."""
+        return self.display[start:end] if self.display else self.compact[start:end]
 
     def pages_of(self, start: int, end: int) -> list[int]:
         """Pages covered by compact characters ``start:end``, in order."""
@@ -122,6 +127,7 @@ def build(path: str, pages: list[tuple[float, float, list[dict]]]) -> Document:
     ``pages`` holds ``(width, height, words)`` for each page, in order.
     """
     compact_chars: list[str] = []
+    display_chars: list[str] = []
     boxes: list[Rect] = []
     tokens: list[tuple[int, int]] = []
     words: list[Word] = []
@@ -151,7 +157,8 @@ def build(path: str, pages: list[tuple[float, float, list[dict]]]) -> Document:
             token_start: int | None = None
             for char in chars:
                 box = Rect(number, char["x0"], char["top"], char["x1"], char["bottom"])
-                for piece in fold(char["text"]):
+                folded = fold(char["text"])
+                for piece in folded:
                     if _ALNUM.match(piece):
                         if token_start is None:
                             token_start = len(compact_chars)
@@ -159,6 +166,7 @@ def build(path: str, pages: list[tuple[float, float, list[dict]]]) -> Document:
                                 token_start = tokens.pop()[0]
                             joined_to_previous = False
                         compact_chars.append(piece)
+                        display_chars.append(char["text"] if len(folded) == 1 else piece)
                         boxes.append(box)
                     elif token_start is not None:
                         tokens.append((token_start, len(compact_chars)))
@@ -177,6 +185,7 @@ def build(path: str, pages: list[tuple[float, float, list[dict]]]) -> Document:
         tokens=tokens,
         words=words,
         page_texts=page_texts,
+        display="".join(display_chars),
     )
 
 
